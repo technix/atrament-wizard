@@ -89,6 +89,9 @@ async function run(zipUrl, projectName, projectPath, zipFile, cfg) {
     atramentConfigJSON.locale = 'de-DE';
   }
   atramentConfigJSON.game.source = cfg.projectInkFile;
+  if (cfg.inkCompiler === 'inkjs') {
+    atramentConfigJSON.inkjscompiler = true;
+  }
 
   fs.renameSync(
     path.join(projectPath, 'root', 'game', 'story.ink'),
@@ -104,7 +107,9 @@ async function run(zipUrl, projectName, projectPath, zipFile, cfg) {
   console.log("> Installing dependencies");
   process.chdir(projectPath);
   execSync('npm install --loglevel error', {stdio: 'inherit'});
-  execSync('npm run install-inklecate', {stdio: 'inherit'});
+  if (cfg.inkCompiler === 'inklecate') {
+    execSync('npm run install-inklecate', {stdio: 'inherit'});
+  }
 
   console.log('> Done.');
 }
@@ -165,6 +170,16 @@ async function configure(projectFolder) {
         { message: 'Ukrainian', name: 'ua' }
       ],
       initial: 'en'
+    },
+    {
+      type: 'select',
+      name: 'inkCompiler',
+      message: 'Ink Compiler:',
+      choices: [
+        { name: 'inkjs', value: 'inkjs', hint: '(recommended)' },
+        { name: 'inklecate', value: 'inklecate', hint: '(native binary, requires extra download)' }
+      ],
+      initial: 'inkjs'
     },
   ]);
   return config;
